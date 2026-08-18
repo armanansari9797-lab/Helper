@@ -1,0 +1,101 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Citizen Profile
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.id == request.auth.uid;
+      allow create: if isOwner(userId) && isValidId(userId)
+        && incoming().id == request.auth.uid
+        && incoming().email is string && incoming().email.size() <= 256
+        && incoming().displayName is string && incoming().displayName.size() <= 128;
+      allow update: if isOwner(userId) && isValidId(userId)
+        && incoming().id == existing().id
+        && incoming().email == existing().email;
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // Saved Government Schemes
+    match /saved_schemes/{schemeId} {
+      allow get: if isSignedIn() && isValidId(schemeId) && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(schemeId)
+        && incoming().userId == request.auth.uid
+        && incoming().schemeName is string && incoming().schemeName.size() <= 200;
+      allow update: if isSignedIn() && isValidId(schemeId)
+        && resource.data.userId == request.auth.uid
+        && incoming().userId == existing().userId;
+      allow delete: if isSignedIn() && isValidId(schemeId) && resource.data.userId == request.auth.uid;
+    }
+
+    // Service Cases (Trackers)
+    match /service_cases/{caseId} {
+      allow get: if isSignedIn() && isValidId(caseId) && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(caseId)
+        && incoming().userId == request.auth.uid
+        && incoming().title is string && incoming().title.size() <= 150
+        && incoming().agency is string && incoming().agency.size() <= 150
+        && incoming().status in ['submitted', 'under_review', 'action_required', 'approved', 'completed'];
+      allow update: if isSignedIn() && isValidId(caseId)
+        && resource.data.userId == request.auth.uid
+        && incoming().userId == existing().userId
+        && incoming().title is string && incoming().title.size() <= 150
+        && incoming().agency is string && incoming().agency.size() <= 150
+        && incoming().status in ['submitted', 'under_review', 'action_required', 'approved', 'completed'];
+      allow delete: if isSignedIn() && isValidId(caseId) && resource.data.userId == request.auth.uid;
+    }
+
+    // Saved Offices (from Maps Grounding)
+    match /saved_offices/{officeId} {
+      allow get: if isSignedIn() && isValidId(officeId) && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(officeId)
+        && incoming().userId == request.auth.uid
+        && incoming().name is string && incoming().name.size() <= 200;
+      allow update: if isSignedIn() && isValidId(officeId)
+        && resource.data.userId == request.auth.uid
+        && incoming().userId == existing().userId;
+      allow delete: if isSignedIn() && isValidId(officeId) && resource.data.userId == request.auth.uid;
+    }
+
+    // Custom Document Checklists
+    match /custom_checklists/{checklistId} {
+      allow get: if isSignedIn() && isValidId(checklistId) && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(checklistId)
+        && incoming().userId == request.auth.uid
+        && incoming().title is string && incoming().title.size() <= 200;
+      allow update: if isSignedIn() && isValidId(checklistId)
+        && resource.data.userId == request.auth.uid
+        && incoming().userId == existing().userId;
+      allow delete: if isSignedIn() && isValidId(checklistId) && resource.data.userId == request.auth.uid;
+    }
+  }
+}

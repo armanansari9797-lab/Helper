@@ -1,0 +1,90 @@
+{
+  "entities": {
+    "users": {
+      "title": "User Profile",
+      "description": "Citizen profile information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 256 },
+        "displayName": { "type": "string", "maxLength": 128 },
+        "preferredLanguage": { "type": "string", "maxLength": 32 },
+        "zipCode": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "email", "displayName", "createdAt"]
+    },
+    "service_cases": {
+      "title": "Service Case",
+      "description": "Citizen government application or service tracker",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 150 },
+        "agency": { "type": "string", "maxLength": 150 },
+        "caseNumber": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["submitted", "under_review", "action_required", "approved", "completed"] },
+        "submissionDate": { "type": "string", "maxLength": 64 },
+        "estimatedCompletionDate": { "type": "string", "maxLength": 64 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "checklist": { "type": "array" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "title", "agency", "status", "createdAt"]
+    },
+    "saved_offices": {
+      "title": "Saved Government Office",
+      "description": "Citizen bookmarked public offices found via Maps Grounding",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 64 },
+        "address": { "type": "string", "maxLength": 300 },
+        "mapsUri": { "type": "string", "maxLength": 1000 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "name", "createdAt"]
+    },
+    "custom_checklists": {
+      "title": "Document Checklist",
+      "description": "Customized citizen prerequisite document checklist",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 64 },
+        "items": { "type": "array" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "title", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/users" },
+      "description": "Citizen profile document"
+    },
+    "/service_cases/{caseId}": {
+      "schema": { "$ref": "#/entities/service_cases" },
+      "description": "User government applications and case trackers"
+    },
+    "/saved_offices/{officeId}": {
+      "schema": { "$ref": "#/entities/saved_offices" },
+      "description": "User saved government offices and map landmarks"
+    },
+    "/custom_checklists/{checklistId}": {
+      "schema": { "$ref": "#/entities/custom_checklists" },
+      "description": "User customized preparation checklists"
+    }
+  }
+}

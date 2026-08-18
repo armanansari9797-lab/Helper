@@ -1,0 +1,6 @@
+{
+  "name": "CivicAssist AI - Citizen Government Services Portal",
+  "description": "An AI-powered citizen assistant for Rasayani Residential Zone (Khalapur Taluka, Raigad, Maharashtra) simplifying access to welfare schemes (Ladki Bahin, PM-KISAN, MJPJAY, Sanjay Gandhi Niradhar), statutory eligibility checker, document checklists, application timelines, multilingual voice assistant (Hindi, Marathi, English), nearby CSC/hospital/ration locator, fraud detector, and personalized citizen dashboard.",
+  "requestFramePermissions": ["geolocation", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
